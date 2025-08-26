@@ -1,17 +1,15 @@
-# .github\workflows\ci.yml
+name: CI Pipeline Web
 
-name: CI/CD Pipeline Web
-
-# O pipeline é acionado em push e pull requests para a branch main.
+# Execução do pipeline.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
-# Jobs da aplicação.
+# Trabalhos da aplicação.
 jobs:
-  build-and-test:
+  build-test:
     runs-on: ubuntu-latest
 
     # Passos que serão executados.
@@ -24,16 +22,49 @@ jobs:
         with:
           node-version: '18'
 
-      - name: Instalar dependências
-        run: npm install
+      - name: Instalar dependências de teste
+        run: npm install jest
 
       - name: Executar testes de frontend
         run: npx jest
 
+      # Etapa de Implantação Contínua (CD)
+      - name: Configurar Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      - name: Inicializar Terraform
+        id: init
+        run: terraform init
+        working-directory: ./infra
+
+      - name: Planejar a implantação
+        id: plan
+        run: terraform plan
+        working-directory: ./infra
+
+      - name: Aplicar a infraestrutura simulada
+        id: apply
+        run: terraform apply -auto-approve
+        working-directory: ./infra
+
+      - name: Instalar e iniciar servidor web local
+        run: |
+          npm install http-server -g
+          npx http-server ./dist &
+          echo "Servidor rodando em http://localhost:8080"
+
+      - name: Exibir a URL do site implantado
+        run: |
+          echo "Site implantado com sucesso no caminho: $(terraform output -raw site_url)"
+        working-directory: ./infra
+
+  # Novo job para deploy com Docker
   deploy:
     runs-on: ubuntu-latest
-    # Este job só será executado se o job 'build-and-test' for bem-sucedido.
-    needs: build-and-test
+    # Este job só será executado se o job 'build-test' for bem-sucedido.
+    needs: build-test
 
     steps:
       - name: Checkout do código
@@ -49,9 +80,9 @@ jobs:
 
       - name: Construir e enviar a imagem Docker
         # A tag 'latest' é usada para o push.
-        # Substitua 'sua-conta-docker' pelo seu usuário do Docker Hub.
+        # Substitua 'seu-usuario' pelo seu nome de usuário do Docker Hub.
         uses: docker/build-push-action@v4
         with:
           context: .
           push: true
-          tags: alanprojetos/calculadora-bayes:latest
+          tags: alanprojetos/seu-app:latest
