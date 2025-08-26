@@ -1,3 +1,5 @@
+# .github\workflows\ci.yml
+
 name: CI/CD Pipeline Web
 
 # O pipeline é acionado em push e pull requests para a branch main.
@@ -53,19 +55,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: sua-conta-docker/calculadora-bayes:latest
-
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v0.1.10
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: |
-            # Parar e remover o container anterior (se existir).
-            docker stop calculadora-bayes || true
-            docker rm calculadora-bayes || true
-            # Puxar a imagem mais recente do Docker Hub.
-            docker pull sua-conta-docker/calculadora-bayes:latest
-            # Rodar um novo container a partir da imagem.
-            docker run -d --name calculadora-bayes -p 80:80 sua-conta-docker/calculadora-bayes:latest
+          tags: alanprojetos/calculadora-bayes:latest

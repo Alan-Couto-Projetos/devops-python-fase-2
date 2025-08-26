@@ -1,4 +1,4 @@
-# Usa uma imagem base leve para servir arquivos estáticos
+# Dockerfile
 FROM node:18-alpine AS build
 
 # Define o diretório de trabalho dentro do container

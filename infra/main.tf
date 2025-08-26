@@ -1,5 +1,4 @@
-# Define o provedor 'local' para gerenciar arquivos, agindo como um substituto
-# para um provedor de nuvem real.
+#infra\main.tf
 terraform {
   required_providers {
     local = {
