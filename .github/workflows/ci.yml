@@ -28,7 +28,7 @@ jobs:
       - name: Executar testes de frontend
         run: npx jest
 
-      # Etapa de Implantação Contínua (CD)
+
       - name: Configurar Terraform
         uses: hashicorp/setup-terraform@v2
         with:
@@ -49,38 +49,25 @@ jobs:
         run: terraform apply -auto-approve
         working-directory: ./infra
 
-      - name: Instalar e iniciar servidor web local
-        run: |
-          npm install http-server -g
-          npx http-server ./dist &
-          echo "Servidor rodando em http://localhost:8080"
 
-      - name: Exibir a URL do site implantado
-        run: |
-          echo "Site implantado com sucesso no caminho: $(terraform output -raw site_url)"
-        working-directory: ./infra
-
-  # Novo job para deploy com Docker
+  # Deploy com Docker
   deploy:
     runs-on: ubuntu-latest
-    # Este job só será executado se o job 'build-test' for bem-sucedido.
+    # Executado após 'build-test' concluído.
     needs: build-test
-
+    
+    # Passos que serão executados.
     steps:
       - name: Checkout do código
         uses: actions/checkout@v3
 
       - name: Fazer login no Docker Hub
-        # Use secrets para o login de forma segura.
-        # Substitua DOCKER_USERNAME e DOCKER_PASSWORD pelos nomes dos seus secrets.
         uses: docker/login-action@v2
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Construir e enviar a imagem Docker
-        # A tag 'latest' é usada para o push.
-        # Substitua 'seu-usuario' pelo seu nome de usuário do Docker Hub.
         uses: docker/build-push-action@v4
         with:
           context: .
